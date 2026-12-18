@@ -1,0 +1,2 @@
+# Built plugin zips (make one with: git archive --format=zip -o wp-links-page.<version>.zip HEAD wp-links-page)
+*.zip
