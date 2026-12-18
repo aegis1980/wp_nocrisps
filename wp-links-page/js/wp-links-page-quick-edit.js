@@ -1,46 +1,44 @@
-(function($) {
+/* global jQuery, inlineEditPost, wplfAdmin */
+/**
+ * WP Links Page: Quick Edit on the links list.
+ *
+ * Fills the Link Display and Description fields (added with the
+ * quick_edit_custom_box hook) from the data printed with each row.
+ */
+( function ( $ ) {
+	'use strict';
 
-jQuery(document).ready(function($) {
+	if ( 'undefined' === typeof inlineEditPost ) {
+		return;
+	}
 
-			// we create a copy of the WP inline edit post function
-   var $wp_inline_edit = inlineEditPost.edit;
+	var i18n = ( window.wplfAdmin && window.wplfAdmin.i18n ) || {};
+	var coreEdit = inlineEditPost.edit;
 
-   // and then we overwrite the function with our own code
-   inlineEditPost.edit = function( id ) {
+	inlineEditPost.edit = function ( id ) {
+		var postId = 0;
+		var $row;
+		var $data;
 
-      // "call" the original WP edit function
-      // we don't want to leave WordPress hanging
-      $wp_inline_edit.apply( this, arguments );
+		coreEdit.apply( this, arguments );
 
-      // now we take care of our business
+		if ( 'object' === typeof id ) {
+			postId = parseInt( this.getId( id ), 10 );
+		}
+		if ( ! postId ) {
+			return;
+		}
 
-      // get the post ID
-      var $post_id = 0;
-      if ( typeof( id ) == 'object' )
-         $post_id = parseInt( this.getId( id ) );
+		$row = $( '#edit-' + postId );
+		$data = $( '#inline_' + postId );
+		$row.find( 'input[name="wplp_display"]' ).val( $data.find( '.wplp_display' ).text() );
+		$row.find( 'textarea[name="wplf_description"]' ).val( $data.find( '.wplf_description' ).text() );
+	};
 
-      if ( $post_id > 0 ) {
-
-         // define the edit row
-         var $edit_row = $( '#edit-' + $post_id );
-
-         // get the link display
-	 var $wplf_link_display = $( '#wplp_display_' + $post_id ).text();
-
-	 // populate the link display
-	 $edit_row.find( 'input[name="wplp_display"]' ).val( $wplf_link_display );
-
-		// get the description
-	 var $wplf_description = $( '#wplf_description_' + $post_id ).html();
-
-	 // populate the description
-	 $edit_row.find( 'textarea[name="wplf_description"]' ).val( $wplf_description );
-	 console.log($wplf_description);
-
-      }
-
-   };
-
-});
-
-})(jQuery);
+	$( function () {
+		// For a link, the post title is its URL. Found by field, not by label text, so it works in any language.
+		if ( i18n.linkUrl ) {
+			$( '#inline-edit input.ptitle' ).closest( 'label' ).find( '.title' ).text( i18n.linkUrl );
+		}
+	} );
+}( jQuery ) );

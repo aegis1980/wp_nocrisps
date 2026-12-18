@@ -1,355 +1,292 @@
-(function($) {
+/* global jQuery, wplfAdmin, wp */
+/**
+ * WP Links Page: link edit screen and the "Update Screenshots" button.
+ *
+ * Screenshots are fetched by the server (admin-ajax); this script only asks
+ * for them and shows the outcome. While the screenshot service is still
+ * rendering a page the server answers "pending" and the request is repeated.
+ */
+( function ( $ ) {
+	'use strict';
 
+	var cfg = window.wplfAdmin || {};
+	var i18n = cfg.i18n || {};
+	var retryDelay = cfg.retryDelay || 4000;
+	var maxAttempts = cfg.maxAttempts || 15;
 
-jQuery(document).ready(function($) {
-
-			function getBase64Image(img) {
-					var canvas = document.createElement("canvas");
-					canvas.width = img.width;
-					canvas.height = img.height;
-					var ctx = canvas.getContext("2d");
-					ctx.drawImage(img, 0, 0);
-					var dataURL = canvas.toDataURL("image/png");
-					return dataURL.replace(/^data:image\/(png|jpg);base64,/, "");
-			}
-
-
-			$('#titlediv #title:not(.ss), #title-prompt-text:not(.ss)').remove();
-
-
-			if ($('#wplp_featured_image').val() == '') {
-				$('#publish[value=Publish]').prop('disabled',true);
-			}
-
-			$("input[name=wplf_image_type]").change( function () {
-			if ($("input[name=wplf_image_type]:checked").val() == "screenshot") {
-					$(".screenshot").show();
-					var value = $('input[name=wplp_screenshot_refresh]').attr('data-current');
-					$('input[name=wplp_screenshot_refresh][value='+value+']').prop('checked',true);
-				} else {
-					$(".screenshot").hide();
-					$('input[name=wplp_screenshot_refresh][value=never]').prop('checked',true);
-				}
-			});
-
-			function get_hostname(url) {
-				var m = url.match(/^http:\/\/[^/]+/);
-				return m ? m[0] : null;
-			}
-
-			var progressbar = $( "#progressbar" ),
-			progressLabel = $( ".progress-label" );
-
-				progressbar.progressbar({
-				  value: false,
-				  change: function() {
-					progressLabel.text( progressbar.progressbar( "value" ) + "%" );
-				  },
-				  complete: function() {
-					progressLabel.text( "Complete!" );
-				  }
-				});
-
-
-			var progressbar1 = $( "#progressbar1" ),
-			progressLabel1 = $( ".progress-label1" );
-
-				progressbar1.progressbar({
-				  value: false,
-				  change: function() {
-					progressLabel1.text( progressbar1.progressbar( "value" ) + "%" );
-				  },
-				  complete: function() {
-					progressLabel1.text( "Complete!" );
-				  }
-				});
-
-			$('#update-screenshots').click(function() {
-				var ids = $(this).data('total').toString();
-				if (ids.indexOf(",") >= 0) {
-				var id_arr = ids.split(',');
-				} else id_arr = [ids];
-				var total = id_arr.length;
-				var done = 0;
-				$('.update-message').show();
-				$('#progressbar').show();
-
-				var val = progressbar.progressbar( "value" ) || 0;
-
-				$.each(id_arr, function(key, id) {
-					$.post(ajax_object.ajax_url,{
-							"action": "wplf_ajax_update_screenshots",
-							"nonce": ajax_object.nonce,
-							"id": id,
-						}
-					)
-					.always(function() {
-						done = done + 1;
-						val = done / total * 100;
-						val = Math.round(val);
-				 		progressbar.progressbar( "value", val );
-					})
-					.done(function() {
-						$(document).ajaxStop(function() {
-							$('#update-screenshots').prop("disabled",false);
-							location.reload(true);
-							window.location = self.location;
-							});
-						});
-
-				});
-				$('#update-screenshots').prop("disabled",true);
-				$('#update-screenshots').html("Please Wait...");
-			});
-
-			$('#publish-links').click(function(e) {
-				e.preventDefault();
-				$(this).html('Saving...Please Wait');
-				$.post(ajax_object.ajax_url,{
-					"data": $('#wplf-new_post').serialize(),
-					"action": "wplf_quick_link",
-					"nonce": ajax_object.nonce,
-				})
-				.done(function(response) {
-					//location.reload(true);
-					//window.location = self.location;
-				})
-				.fail(function(response) {
-					alert("There was an error saving this link. Please try again or use the Add Link Form.")
-				});
-
-			});
-
-		$('#title').change(function() {
-			$('#Publish').prop('disabled',true);
-			$('.wplp_loading').show();
-			$('.wplp_featured').hide();
-
-			var url = $('#title').val();
-			if (!$('input#wplp_display').val()) {
-				$('input#wplp_display').val(url);
-			}
-			var url_check = url;
-			var done = '';
-
-			if ($('#wplp_screenshot_url').val()) {
-				url = $('#wplp_screenshot_url').val();
-			}
-			var ss_type = $('input[name=wplp_screenshot_size]').val();
-
-			if (url.indexOf("http") < 0 ) {
-				url_check = "https://"+url;
-				url = "https%3A%2F%2F"+url;
-			}
-
-			if (ss_type == 'large') {
-				d = new Date();
-				var first = 'https://s0.wp.com/mshots/v1/'+url+'?w=1200';
-					$('.wplp_featured').attr('src', first);
-					$('#wplp_featured_image').val(first);
-				setTimeout(function() {
-					var img = 'https://s0.wp.com/mshots/v1/'+url+'?w=1280';
-					$('.wplp_featured').attr('src', img);
-					$('.wplp_loading').hide();
-					$('.wplp_featured').show();
-					$('#wplp_featured_image').val(img);
-					if (done = "done" ) {
-						$('#publish[value=Publish]').prop('disabled',false);
-					}
-				}, 15000);
-
-			} else if(ss_type == 'small') {
-				var key = $('.apikey').val();
-				$.ajax({
-				url: 'https://pagespeedonline.googleapis.com/pagespeedonline/v5/runPagespeed?url=' + url + '&key=' + key,
-				type: 'GET',
-				dataType: 'json',
-				success: function(data) {
-					data = data.lighthouseResult.audits['final-screenshot'].details.data;
-					//data = data.replace(/_/g, '/').replace(/-/g, '+');
-					$('.wplp_featured').attr('src', data);
-					$('.wplp_loading').hide();
-					$('.wplp_featured').show();
-					var img = data.replace('data:image/jpeg;base64,','');
-					$('#wplp_featured_image').val(img);
-					if (done = "done" ) {
-						$('#publish[value=Publish]').prop('disabled',false);
-					}
-				},
-				error: function() {
-							alert('There was an error getting the screenshot. Please make sure the url is valid and try again.');
-							if (done = "done" ) {
-								$('#publish[value=Publish]').prop('disabled',false);
-							}
-						},
-				fail: function(data) {
-					alert('Please enter a valid URL.');
-					if (done = "done" ) {
-						$('#publish[value=Publish]').prop('disabled',false);
-					}
-				}
-			});
-			}
-
-			$('#title').val(url_check);
-
-		});
-
-		$('.set-featured-screenshot').click(function(e) {
-			e.preventDefault();
-			$('.wplp_loading').show();
-			$('.wplp_featured').hide();
-
-			$('.set-featured-screenshot').prop("disabled",true);
-			$('.set-featured-screenshot').html("Please Wait...");
-			var url = $('#title').val();
-			if ($('#wplp_screenshot_url').val()) {
-				url = $('#wplp_screenshot_url').val();
-			}
-
-				var ss_type = $('input[name=wplp_screenshot_size]').val();
-				if (url.indexOf("http") < 0 ) {
-					url_check = "http://"+url;
-					url = "http%3A%2F%2F"+url;
-				}
-
-				if (ss_type == 'large') {
-					d = new Date();
-					var first = 'https://s0.wp.com/mshots/v1/'+url+'?w=1200';
-						$('.wplp_featured').attr('src', first);
-						$('#wplp_featured_image').val(first);
-					setTimeout(function() {
-						var img = 'https://s0.wp.com/mshots/v1/'+url+'?w=1280';
-						$('.wplp_featured').attr('src', img);
-						$('.wplp_loading').hide();
-						$('.wplp_featured').show();
-						$('#wplp_featured_image').val(img);
-						$('#wplp_media_image').val('false');
-						$('.set-featured-screenshot').html("Generate New Screenshot");
-					}, 15000);
-
-				} else if(ss_type == 'small') {
-					var key = $('.apikey').val();
-					$.ajax({
-					url: 'https://pagespeedonline.googleapis.com/pagespeedonline/v5/runPagespeed?url=' + url + '&key=' + key,
-					type: 'GET',
-					dataType: 'json',
-					success: function(data) {
-						data = data.lighthouseResult.audits['final-screenshot'].details.data;
-						data = data.replace(/_/g, '/').replace(/-/g, '+');
-						$('.wplp_featured').attr('src', data);
-						$('.wplp_loading').hide();
-						$('.wplp_featured').show();
-						var img = data.replace('data:image/jpeg;base64,','');
-						$('#wplp_featured_image').val(img);
-						$('#wplp_media_image').val('false');
-						$('.set-featured-screenshot').html("Generate New Screenshot");
-					},
-					error: function() {
-								alert('There was an error getting the screenshot. Please make sure the url is valid and try again.');
-								$('.set-featured-screenshot').html("Generate New Screenshot");
-							},
-					fail: function(data) {
-						$('.set-featured-screenshot').html("Generate New Screenshot");
-					}
-				});
-
-				}
-		});
-
-		var custom_uploader1;
-
-    $('.set-featured-thumbnail').click(function(e) {
-        e.preventDefault();
-		var set = false;
-
-		if(set == false) {
-        //If the uploader object has already been created, reopen the dialog
-        if (custom_uploader1) {
-            custom_uploader1.open();
-            return;
-        }
-
-        //Extend the wp.media object
-        custom_uploader1 = wp.media.frames.file_frame = wp.media({
-            title: 'Replace Screenshot',
-            button: {
-                text: 'Set Screenshot'
-            },
-            multiple: false
-        });
-
-        //When a file is selected, grab the URL and set it as the text field's value
-        custom_uploader1.on('select', function() {
-            attachment = custom_uploader1.state().get('selection').first().toJSON();
-			$('.wplp_featured').attr('src', attachment.url);
-			$('.wplp_featured').show();
-			$('#wplp_featured_image').val(attachment.id);
-            $('#wplp_media_image').val('true');
-        });
-
-        //Open the uploader dialog
-        custom_uploader1.open();
+	function normalizeUrl( url ) {
+		url = String( url || '' ).trim();
+		if ( url && ! /^https?:\/\//i.test( url ) ) {
+			url = 'https://' + url.replace( /^\/+/, '' );
 		}
-	});
+		return url;
+	}
 
-	$('#update_wplf').click(function(e) {
-        e.preventDefault();
-		var ids = $(this).data('total');
-		var id_arr = ids.split(',');
-		var total = id_arr.length;
-		var done = 0;
-		$('#progressbar').show();
-		var val = progressbar.progressbar( "value" ) || 0;
-		$(this).html('Please Wait...');
-		var success = 0;
-		var error = 0;
-		var error_ids = '';
-		$.each(id_arr, function(key, id) {
-			$.post(ajax_object.ajax_url,{
-					"action": "wplf_update_from_previous", 
-					"nonce": ajax_object.nonce,
-					"id": id,
+	// Works for a JSON body ({success:false,data:{message}}) and for a failed jqXHR.
+	function errorMessage( response ) {
+		var body = response && response.responseJSON ? response.responseJSON : response;
+		return body && body.data && body.data.message ? body.data.message : i18n.error;
+	}
+
+	function format( template ) {
+		var args = arguments;
+		return String( template ).replace( /%(\d)\$d/g, function ( match, index ) {
+			return args[ index ];
+		} );
+	}
+
+	/*
+	 * Link edit screen.
+	 */
+	function initEditScreen() {
+		var $box = $( '#wplp_screenshot' );
+		if ( ! $box.length ) {
+			return;
+		}
+
+		var $title = $box.find( '#title' );
+		var $display = $( 'input#wplp_display' );
+		var $screenshotUrl = $( '#wplp_screenshot_url' );
+		var $image = $box.find( 'img.wplp_featured' );
+		var $loading = $box.find( '.wplp_loading' );
+		var $status = $box.find( '.wplf-screenshot-status' );
+		var $featured = $( '#wplp_featured_image' );
+		var $media = $( '#wplp_media_image' );
+		var $generate = $box.find( '.set-featured-screenshot' );
+		var $keep = $( '#wplp_no_update' );
+		var run = 0; // Only the most recent request may touch the UI.
+		var timer = null;
+		var frame = null;
+
+		function setStatus( text, type ) {
+			$status.text( text || '' ).removeClass( 'is-error is-success' );
+			if ( type ) {
+				$status.addClass( 'is-' + type );
+			}
+		}
+
+		function setBusy( busy ) {
+			$generate.prop( 'disabled', busy ).text( busy ? i18n.pleaseWait : i18n.generate );
+			$loading.prop( 'hidden', ! busy );
+			$image.prop( 'hidden', busy || ! $image.attr( 'src' ) );
+		}
+
+		function cancel() {
+			run++;
+			window.clearTimeout( timer );
+		}
+
+		function generate() {
+			var url = normalizeUrl( $title.val() );
+			var screenshotUrl = normalizeUrl( $screenshotUrl.val() );
+			var current;
+
+			cancel();
+			current = run;
+
+			if ( ! url && ! screenshotUrl ) {
+				setBusy( false );
+				setStatus( i18n.enterUrl, 'error' );
+				return;
+			}
+
+			setBusy( true );
+			setStatus( i18n.generating );
+
+			( function attempt( n ) {
+				$.post( cfg.ajaxUrl, {
+					action: 'wplf_generate_screenshot',
+					nonce: cfg.nonce,
+					post_id: $( '#post_ID' ).val(),
+					url: url,
+					screenshot_url: screenshotUrl
+				} )
+					.done( function ( response ) {
+						var data = response && response.data ? response.data : {};
+
+						if ( current !== run ) {
+							return;
+						}
+						if ( response && response.success && 'ok' === data.status ) {
+							$image.attr( 'src', data.src );
+							$featured.val( data.id );
+							$media.val( 'false' );
+							setBusy( false );
+							setStatus( i18n.done, 'success' );
+							return;
+						}
+						if ( response && response.success && 'pending' === data.status ) {
+							if ( n >= maxAttempts ) {
+								setBusy( false );
+								setStatus( i18n.timeout, 'error' );
+								return;
+							}
+							setStatus( String( i18n.waiting ).replace( '%d', n + 1 ) );
+							timer = window.setTimeout( function () {
+								attempt( n + 1 );
+							}, retryDelay );
+							return;
+						}
+						setBusy( false );
+						setStatus( errorMessage( response ), 'error' );
+					} )
+					.fail( function ( xhr ) {
+						if ( current !== run ) {
+							return;
+						}
+						setBusy( false );
+						setStatus( errorMessage( xhr ), 'error' );
+					} );
+			}( 1 ) );
+		}
+
+		// Leaving the URL field: tidy the address and fetch its screenshot.
+		$title.on( 'change', function () {
+			var typed = String( $title.val() || '' ).trim();
+			var url = normalizeUrl( typed );
+
+			$title.val( url );
+			if ( typed && ! $display.val() ) {
+				$display.val( typed );
+			}
+			// Do not replace an image the user asked to keep or picked themselves.
+			if ( url && ! $keep.prop( 'checked' ) && 'true' !== $media.val() ) {
+				generate();
+			}
+		} );
+
+		$generate.on( 'click', function ( event ) {
+			event.preventDefault();
+			generate();
+		} );
+
+		// "Choose Image": use a media library image instead of a screenshot.
+		$box.find( '.set-featured-thumbnail' ).on( 'click', function ( event ) {
+			event.preventDefault();
+			if ( ! window.wp || ! wp.media ) {
+				return;
+			}
+			if ( ! frame ) {
+				frame = wp.media( {
+					title: i18n.mediaTitle,
+					button: { text: i18n.mediaButton },
+					library: { type: 'image' },
+					multiple: false
+				} );
+				frame.on( 'select', function () {
+					var attachment = frame.state().get( 'selection' ).first().toJSON();
+
+					cancel();
+					$image.attr( 'src', attachment.url );
+					$featured.val( attachment.id );
+					$media.val( 'true' );
+					setBusy( false );
+					setStatus( i18n.imageChosen, 'success' );
+				} );
+			}
+			frame.open();
+		} );
+	}
+
+	/*
+	 * Links list: "Update Screenshots".
+	 *
+	 * Links are refreshed two at a time rather than all at once, so a long
+	 * list does not flood the server.
+	 */
+	function initBulkUpdate() {
+		var $button = $( '#update-screenshots' );
+		var $progress = $( '#wplf-progress' );
+		var $label = $( '.wplf-progress-label' );
+
+		if ( ! $button.length ) {
+			return;
+		}
+
+		$button.on( 'click', function ( event ) {
+			var queue = String( $button.data( 'total' ) || '' ).split( ',' ).filter( Boolean ).map( function ( id ) {
+				return { id: id, tries: 0 };
+			} );
+			var total = queue.length;
+			var finished = 0;
+			var active = 0;
+			var counts = { ok: 0, skipped: 0, failed: 0 };
+			var firstError = '';
+
+			event.preventDefault();
+			if ( ! total ) {
+				return;
+			}
+
+			$button.prop( 'disabled', true ).text( i18n.pleaseWait );
+			$progress.prop( 'hidden', false ).val( 0 );
+			$label.text( format( i18n.progress, 0, total ) );
+
+			function settle( outcome, message ) {
+				counts[ outcome ]++;
+				finished++;
+				if ( message && ! firstError ) {
+					firstError = message;
 				}
-			)
-			.always(function() {
-				done = done + 1;
-				val = done / total * 100;
-				val = Math.round(val);
-				progressbar.progressbar( "value", val );
-			})
-			.done(function() {
-				$(document).ajaxStop(function() {
-					$("#progressbar").hide();
-					if ( error_ids != '') {
-					$('#update_wplf').html('Update Links');
-					$('p.error.update').html('There were '+error+' error(s) while importing. You will need to manually add these links. The link ids that failed are '+error_ids+'.').show();
-					} else if ( error_ids == '') {
-					$('p.success').html('All Links were imported successfully.').show();
-					$('#update_wplf').html('Update Links');
+				$progress.val( Math.round( finished / total * 100 ) );
+				$label.text( format( i18n.progress, finished, total ) );
+
+				if ( finished === total ) {
+					$button.prop( 'disabled', false ).text( i18n.update );
+					$label.text( format( i18n.summary, counts.ok, counts.skipped, counts.failed ) + ( firstError ? ' ' + firstError : '' ) );
+					if ( counts.ok && ! counts.failed ) {
+						window.location.reload();
 					}
-				});
-			})
-			.fail(function() {
-				error++;
-				if (error_ids === '') {
-					error_ids = id;
-				} else {
-					error_ids = error_ids+', '+id;
 				}
-			});
-		});
+			}
 
-	});
+			function pump() {
+				while ( active < 2 && queue.length ) {
+					refresh( queue.shift() );
+				}
+			}
 
+			function refresh( item ) {
+				active++;
+				$.post( cfg.ajaxUrl, {
+					action: 'wplf_ajax_update_screenshots',
+					nonce: cfg.nonce,
+					id: item.id
+				} )
+					.done( function ( response ) {
+						var data = response && response.data ? response.data : {};
 
+						if ( response && response.success && 'pending' === data.status ) {
+							item.tries++;
+							if ( item.tries < maxAttempts ) {
+								window.setTimeout( function () {
+									queue.push( item );
+									pump();
+								}, retryDelay );
+							} else {
+								settle( 'failed', i18n.timeout );
+							}
+						} else if ( response && response.success ) {
+							settle( 'skipped' === data.status ? 'skipped' : 'ok' );
+						} else {
+							settle( 'failed', errorMessage( response ) );
+						}
+					} )
+					.fail( function ( xhr ) {
+						settle( 'failed', errorMessage( xhr ) );
+					} )
+					.always( function () {
+						active--;
+						pump();
+					} );
+			}
 
+			pump();
+		} );
+	}
 
-
-
-
-
-});
-
-
-})(jQuery);
+	$( function () {
+		initEditScreen();
+		initBulkUpdate();
+	} );
+}( jQuery ) );

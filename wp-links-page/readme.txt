@@ -1,9 +1,10 @@
 === WP Links Page ===
 Contributors: Robert Macchi
 Tags: links page, link screenshots, link directory, link gallery, link thumbnails
-Requires at least:
-Tested up to: 6.9
-Stable Tag: 5.0
+Requires at least: 6.5
+Tested up to: 7.2
+Requires PHP: 7.4
+Stable Tag: 5.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -19,6 +20,8 @@ A WordPress plugin that allows you to create a dynamic link gallery with screens
 * Links can be displayed in a grid or list with title and description.
 * Screenshots can be updated on schedule or on command.
 * A shortcode is provided to showcase your links anywhere on your site.
+* A block for the block editor, with a live preview of your links.
+* Group links into categories and choose which categories each display shows.
 
 = Build Awesome Websites =
 
@@ -26,7 +29,7 @@ A WordPress plugin that allows you to create a dynamic link gallery with screens
 * The link sceenshots give you the opportunity to showcase your content.
 * The shortcode options gives you a way to display your links wherever you want them.
 * Set the number of columns for your grid from two to six columns.
-* Your choice of the screenshot refresh rate: Twice Daily, Daily, Every two days, Weekly, Monthly.
+* Your choice of the screenshot refresh rate: Never, Daily, Every Three Days, Weekly, Every Two Weeks, Monthly.
 * Customize your link titles.
 
 We are here help answer any questions. Please contact us at [http://www.wplinkspage.com/contact/](http://www.wplinkspage.com/contact/)
@@ -69,8 +72,8 @@ You can also import links from previous versions on this screen.
 
 Options:
 
-* Screenshot refresh rate: Twice Daily, Daily, Every two days, Weekly, Every two Weeks, Monthly.
-* Screenshot Size: 320px or 1200px.
+* Screenshot refresh rate: Never, Daily, Every Three Days, Weekly, Every Two Weeks, Monthly.
+* Screenshot Size: 500px or 1200px.
 
 = Shortcode =
 
@@ -231,4 +234,34 @@ Tested compatibility with WordPress 5.7 release
 
 * Tested for compatibility with WordPress 6.9
 
+= Version 5.1.0
 
+* Compatibility with WordPress 7.0, 7.1 and 7.2 (tested up to 7.2). Requires WordPress 6.5 and PHP 7.4 or newer.
+
+* Fixed the "translation loading was triggered too early" notice logged on every page load since WordPress 6.7.
+
+* Fixed the scheduled screenshot refresh, which ran but never fetched a screenshot. Links are now refreshed one at a time in the background.
+
+* Screenshots are now fetched by the server from one place for the edit screen, the "Update Screenshots" button and the schedule. A screenshot that is still being generated is retried instead of a placeholder being saved, and errors are shown with their reason.
+
+* Link URLs containing a query string are now sent to the screenshot service correctly.
+
+* Quick Edit: the Link Display field is saved again, the status no longer shows "Scheduled" for published links, and the description is edited as entered.
+
+* "Update Screenshots" now works through the list two links at a time and reports how many were updated, kept or failed.
+
+* Shortcode: fixed the PHP warning and empty output for an unknown display type, sort="random", and links without a display name; the link URL and name are escaped; the stylesheet no longer affects other galleries on the page; the unused front-end script was removed.
+
+* Security: removed the unused legacy import endpoint, which had no permission check; all AJAX actions now check both a plugin-specific nonce and the user's permission; the Google API key is no longer sent to the browser.
+
+* Fixed a broken image on the Help page and the unclosed form on the Settings page. Removed a multisite hook that pointed at a function that does not exist.
+
+* Removed jQuery UI and deprecated jQuery calls ahead of the move to jQuery 4.
+
+* New filters: wplf_pre_fetch_screenshot (use another screenshot provider), wplf_mshots_width, wplf_cron_stagger_seconds.
+
+* New: Link Categories. Group links into categories (with sub-categories), assign them on the edit screen, in Quick Edit or with Bulk Edit, and filter the links list by category.
+
+* New: shortcode option category="slug,slug" (slugs, names or IDs; sub-categories included), also available on the Shortcode page. Each displayed link carries a wplf-cat-{slug} class per category.
+
+* New: "WP Links Page" block for the block editor, with a live preview and sidebar settings for layout, columns, categories, order, image and text styles. It renders exactly like the shortcode.

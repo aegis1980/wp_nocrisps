@@ -1,0 +1,81 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "wp-links-page/links",
+	"title": "WP Links Page",
+	"category": "widgets",
+	"icon": "admin-links",
+	"description": "Shows your links with their screenshots as a grid or a list.",
+	"keywords": [ "links", "screenshots", "bookmarks", "directory", "resources" ],
+	"textdomain": "wp-links-page",
+	"attributes": {
+		"display": {
+			"type": "string",
+			"enum": [ "grid", "list" ],
+			"default": "grid"
+		},
+		"columns": {
+			"type": "integer",
+			"default": 3
+		},
+		"categories": {
+			"type": "array",
+			"items": { "type": "integer" },
+			"default": []
+		},
+		"ids": {
+			"type": "string",
+			"default": ""
+		},
+		"orderby": {
+			"type": "string",
+			"enum": [ "ID", "title", "date", "modified", "rand" ],
+			"default": "ID"
+		},
+		"order": {
+			"type": "string",
+			"enum": [ "ASC", "DESC" ],
+			"default": "DESC"
+		},
+		"imageSize": {
+			"type": "string",
+			"default": "medium"
+		},
+		"imageBorder": {
+			"type": "boolean",
+			"default": false
+		},
+		"imageShadow": {
+			"type": "boolean",
+			"default": false
+		},
+		"titleStyle": {
+			"type": "object",
+			"default": {}
+		},
+		"showDescription": {
+			"type": "boolean",
+			"default": false
+		},
+		"descriptionLink": {
+			"type": "boolean",
+			"default": true
+		},
+		"descStyle": {
+			"type": "object",
+			"default": {}
+		}
+	},
+	"supports": {
+		"html": false,
+		"align": [ "wide", "full" ]
+	},
+	"example": {
+		"attributes": {
+			"display": "grid",
+			"columns": 3
+		}
+	},
+	"editorScript": "wplf-block-editor",
+	"style": "wplf-display-style"
+}

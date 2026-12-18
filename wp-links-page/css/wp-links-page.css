@@ -1,180 +1,267 @@
 @charset "UTF-8";
-/* CSS Document */
+/* WP Links Page: dashboard styles. */
 
-@font-face {
-font-family: "Themify";
-src: url("css/fonts/themify.eot");
-src:
-url("fonts/themify.woff") format("woff"),
-url("fonts/themify.otf") format("opentype"),
-url("fonts/themify.svg#filename") format("svg");
-}
-
-.error { color: #dc3232; display:none;}
-.success { color: #0073aa; display:none;}
-
-.loading, .importing {
-    min-height: 32px;
-}
-
-.ui-widget-header {
-	border: 1px solid #006799;
-	background: #0085ba;
-}
-
-.ui-widget-content {
-	border: 1px solid #000;
-	background: #999;	
-}
-
-#progressbar, #progressbar1{
-	display:none;
-	margin-bottom:20px;
-	width: 200px;
-}
-.ui-progressbar {
-	position: relative;
-}
-.progress-label {
-	color:#FFF;
-	font-weight: bold;
-	left: 35%;
-	position: absolute;
-	top: 4px;
-}
-
-#wplf-sb .radio-i label {
-	text-align: center;
-	padding: 50px 2px;
-	font-weight: bold;
-	font-size: 90%;
-	width: 180px;
-	box-sizing: border-box;
-	display: inline-block;
-	background-color: #e5e5e5;
-	margin: 5px;
-}
-
- #wplf-sb .radio-no-i label {
-	text-align: center;
-	padding: 10px 2px 30px;
-	font-weight: bold;
-	font-size: 100%;
-	width: 180px;
-	box-sizing: border-box;
-	display: inline-block;
-	background-color: #e5e5e5;
-	margin: 5px;
-}
-
-#wplf-sb .checks label {
-	text-align: center;
-	padding: 10px 2px 30px;
-	font-weight: bold;
-	font-size: 100%;
-	width: 180px;
-	box-sizing: border-box;
-	display: inline-block;
-	background-color: #e5e5e5;
-	margin: 5px;
-}
-
-#wplf-sb .radio-i label:hover, #wplf-sb .radio-no-i label:hover,  #wplf-sb .checks label:hover {
-	background-color: #ffffff;	
-}
-
-#wplf-sb .ti-size-xxl {
-	font-size: 300%;
-}
-
-#wplf-sb i {
-	display: block;	
-}
-
-#wplf-sb .radio-i input, #wplf-sb .radio-no-i input, #wplf-sb .checks input {
-	opacity: 0;	
-}
-
-.grid, .not-carousel, .view-more {display:none;}
-
-#wplf-sb select {
-	width: 200px;
-	text-align: left;
-	height: 100px;
-}
-
-.wplf-shortcode {
-	width: 89%;	
-	background-color: #008ec2;
-	position: fixed;
-	bottom: 0;
-	z-index: 1;
-	height: 115px;
-}
-
-.wplf-shortcode p {
-	color: white;
-	text-align: center;
-	font-size: 18px;
-	margin: 5px;
-}
-
-#final-shortcode {
-	width: 80%;
-	margin: auto;
-	display: block;
-}
-
-#wplf-sb { padding-bottom: 100px;}
-
-/* Help Page CSS */
-.fusion-one-half {width: 46%;}
-
-.fusion-layout-column {float: left; margin-right: 4%; position: relative; margin-bottom: 20px;}
-
-.fusion-one-half img {max-width: 100%;}
-
-.fusion-sep-clear {
-    clear: both;
-    display: block;
-    font-size: 0;
-    height: 1px;
-    line-height: 0;
-    overflow: hidden;
-    width: 90%;
-}
-
-.fusion-separator {
-    border: 0 solid #e7e6e6;
-    clear: both;
-    position: relative;
-    z-index: 11;
-}
-
-.fusion-column-wrapper img {
-	box-shadow: 0 5px 10px 0 rgba(0,0,0,0.2),0 5px 15px 0 rgba(0,0,0,0.19);	
-}
-
-/* Mobile Admin CSS */
-@media only screen and (max-width: 782px) {
-.wp-list-table #screenshot, .wp-list-table .screenshot {display: none !important; }
-.fusion-one-half {width: 97%;}
-}
-
-.wp-list-table .screenshot img { max-width: 100%; height: auto;}
-
-
-#titlediv #title:not(.ss), #title-prompt-text:not(.ss) {display: none;}
-#wplp_screenshot #title-prompt-text { padding: 5px 10px; }
+/* Link edit screen */
+#wplp_screenshot input#title,
 input#wplp_display {
 	padding: 3px 8px;
 	font-size: 1.7em;
 	line-height: 100%;
 	height: 1.7em;
 	width: 100%;
-	outline: 0;
 	margin: 0 0 3px;
-	background-color:
-	#fff;
+	background-color: #fff;
 	font-weight: normal;
+}
+
+#wplp_screenshot .wplf-url-wrap {
+	margin-top: 6px;
+}
+
+#wplp_screenshot_url {
+	width: 80%;
+}
+
+.wplf-preview {
+	margin: 10px 0 4px;
+}
+
+.wplf-preview .wplp_featured,
+.wplf-preview .wplp_loading {
+	box-sizing: border-box;
+	width: 300px;
+	max-width: 100%;
+	border: 1px solid #dcdcde;
+}
+
+.wplf-preview .wplp_featured {
+	display: block;
+	height: auto;
+}
+
+.wplf-preview .wplp_loading {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	aspect-ratio: 4 / 3;
+	background: #f6f7f7;
+}
+
+.wplf-preview .wplp_featured[hidden],
+.wplf-preview .wplp_loading[hidden] {
+	display: none;
+}
+
+.wplf-preview .spinner {
+	float: none;
+	margin: 0;
+}
+
+.wplf-screenshot-status {
+	min-height: 1.5em;
+	margin: 0 0 8px;
+}
+
+.wplf-screenshot-status.is-error {
+	color: #b32d2e;
+}
+
+.wplf-screenshot-status.is-success {
+	color: #007017;
+}
+
+/* Links list */
+.wplf-bulk-update {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px;
+	margin: 8px 0;
+}
+
+.wplf-bulk-update progress {
+	width: 200px;
+}
+
+.wplf-bulk-update progress[hidden] {
+	display: none;
+}
+
+.wp-list-table .column-screenshot {
+	width: 170px;
+}
+
+.wp-list-table .column-id {
+	width: 5em;
+}
+
+.wp-list-table .column-screenshot img {
+	max-width: 100%;
+	height: auto;
+}
+
+/* Quick Edit: a link has no date or password. The date inputs stay in the
+   page (hidden) because WordPress reads them to work out the status. */
+.inline-edit-wplp_link .inline-edit-date,
+.inline-edit-wplp_link .inline-edit-date + br,
+.inline-edit-wplp_link .inline-edit-col-left .inline-edit-group {
+	display: none;
+}
+
+.inline-edit-wplp_link .wplf-quick-edit {
+	clear: both;
+}
+
+.inline-edit-wplp_link .wplf-quick-edit textarea {
+	width: 100%;
+}
+
+/* Shortcode builder */
+#wplf-sb > div {
+	margin-bottom: 30px;
+}
+
+#wplf-sb .wplf-rule {
+	width: 50%;
+	margin-left: 0;
+	border: 1px solid;
+}
+
+#wplf-sb .radio-i label,
+#wplf-sb .radio-no-i label,
+#wplf-sb .checks label {
+	position: relative;
+	display: inline-block;
+	box-sizing: border-box;
+	width: 180px;
+	margin: 5px;
+	padding: 25px 2px;
+	font-weight: bold;
+	text-align: center;
+	vertical-align: top;
+	background-color: #e5e5e5;
+	cursor: pointer;
+}
+
+#wplf-sb .radio-i label {
+	padding: 55px 2px;
+	font-size: 90%;
+}
+
+#wplf-sb label:hover {
+	background-color: #fff;
+}
+
+/* The real inputs stay focusable but invisible; the label is the tile. */
+#wplf-sb .radio-i input,
+#wplf-sb .radio-no-i input,
+#wplf-sb .checks input {
+	position: absolute;
+	opacity: 0;
+}
+
+#wplf-sb label:has(input:checked) {
+	background-color: #008ec2;
+	color: #fff;
+}
+
+#wplf-sb label:has(input:focus-visible) {
+	outline: 2px solid #2271b1;
+	outline-offset: 2px;
+}
+
+#wplf-sb .ti-size-xxl {
+	display: block;
+	margin-bottom: 12px;
+	font-size: 300%;
+}
+
+/* Grid-only options appear once "Grid" is chosen. */
+#wplf-sb .grid {
+	display: none;
+}
+
+#wplf-sb:has(input[name="wplf-display"][value="grid"]:checked) .grid {
+	display: block;
+}
+
+#wplf-sb .wplf-shortcode {
+	position: sticky;
+	bottom: 0;
+	z-index: 1;
+	margin-bottom: 0;
+	padding: 8px 0 12px;
+	background-color: #008ec2;
+}
+
+#wplf-sb .wplf-shortcode label {
+	display: block;
+	width: auto;
+	margin: 5px;
+	padding: 0;
+	font-size: 18px;
+	font-weight: normal;
+	text-align: center;
+	color: #fff;
+	background: none;
+	cursor: default;
+}
+
+#final-shortcode {
+	display: block;
+	width: 80%;
+	margin: auto;
+}
+
+/* Help page */
+.fusion-one-half {
+	width: 46%;
+}
+
+.fusion-layout-column {
+	position: relative;
+	float: left;
+	margin-right: 4%;
+	margin-bottom: 20px;
+}
+
+.fusion-one-half img {
+	max-width: 100%;
+}
+
+.wplf-help .wplf-help-section {
+	clear: both;
+	max-width: 46em;
+	margin-bottom: 20px;
+}
+
+.fusion-sep-clear {
+	display: block;
+	clear: both;
+	overflow: hidden;
+	width: 90%;
+	height: 1px;
+	font-size: 0;
+	line-height: 0;
+}
+
+.fusion-separator {
+	position: relative;
+	z-index: 11;
+	clear: both;
+	border: 0 solid #e7e6e6;
+}
+
+.fusion-column-wrapper img {
+	box-shadow: 0 5px 10px 0 rgba(0, 0, 0, 0.2), 0 5px 15px 0 rgba(0, 0, 0, 0.19);
+}
+
+@media only screen and (max-width: 782px) {
+	.wp-list-table .column-screenshot {
+		display: none !important;
+	}
+
+	.fusion-one-half {
+		width: 97%;
+	}
 }
