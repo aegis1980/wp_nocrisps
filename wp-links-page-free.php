@@ -11,11 +11,16 @@
  * License URI:       http://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       wp-links-page
  * Domain Path:       /languages/
- * Update URI:        false
+ * Update URI:        https://github.com/aegis1980/wp_nocrisps
+ * GitHub Plugin URI: https://github.com/aegis1980/wp_nocrisps
+ * Primary Branch:    main
  *
- * "Update URI: false" stops WordPress.org from offering updates for this copy.
- * It has local changes on top of the upstream 5.0 release, and an upstream
- * update would overwrite them. Remove that header to follow upstream again.
+ * This copy has local changes on top of the upstream 5.0 release and is
+ * updated from GitHub with the Git Updater plugin, not from WordPress.org
+ * (the Update URI header keeps WordPress.org from offering upstream updates,
+ * which would overwrite the changes). Git Updater installs it in a folder
+ * named after the repository: wp_nocrisps. To release an update, raise the
+ * Version header above (and WPLF_VERSION below) and push to main.
  *
  * @package WP Links Page
  */

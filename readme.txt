@@ -264,4 +264,6 @@ Tested compatibility with WordPress 5.7 release
 
 * New: shortcode option category="slug,slug" (slugs, names or IDs; sub-categories included), also available on the Shortcode page. Each displayed link carries a wplf-cat-{slug} class per category.
 
+* Updates come from GitHub through the Git Updater plugin (GitHub Plugin URI and Primary Branch headers); the plugin installs in a folder named wp_nocrisps.
+
 * New: "WP Links Page" block for the block editor, with a live preview and sidebar settings for layout, columns, categories, order, image and text styles. It renders exactly like the shortcode.

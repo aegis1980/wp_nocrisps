@@ -1,0 +1,5 @@
+# Repository files that are not part of the plugin. They are left out of
+# GitHub's download zips (which Git Updater installs) and of `git archive`.
+.gitattributes export-ignore
+.gitignore export-ignore
+readme.md export-ignore

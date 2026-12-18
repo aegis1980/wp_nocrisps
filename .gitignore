@@ -1,2 +1,4 @@
-# Built plugin zips (make one with: git archive --format=zip -o wp-links-page.<version>.zip HEAD wp-links-page)
+# Built plugin zips. Make one with:
+#   git archive --format=zip --prefix=wp_nocrisps/ -o wp_nocrisps.<version>.zip HEAD
+# The folder inside the zip must be wp_nocrisps, the name Git Updater uses.
 *.zip
